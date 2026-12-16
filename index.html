@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Une surprise pour toi</title>
+  <title>🎄 Une surprise de Noël pour toi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     * {
       box-sizing: border-box;
@@ -12,8 +15,8 @@
     }
 
     body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at top, #1b3b2b 0%, #0d1f17 55%, #07110c 100%);
       min-height: 100vh;
       display: flex;
       justify-content: center;
@@ -21,268 +24,84 @@
       overflow: hidden;
       padding: 20px;
       color: #2c3e50;
+      position: relative;
     }
 
-    .card {
-      background: #ffffff;
-      padding: 40px 30px;
-      border-radius: 20px;
-      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
-      text-align: center;
-      max-width: 500px;
+    /* Animation des flocons de neige */
+    .snowflakes {
+      position: fixed;
+      top: 0;
+      left: 0;
       width: 100%;
-      z-index: 1;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -10%;
+      color: rgba(255, 255, 255, 0.8);
+      user-select: none;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 0.9;
+      }
+      100% {
+        transform: translateY(115vh) rotate(360deg);
+        opacity: 0.2;
+      }
+    }
+
+    /* Carte principale */
+    .card {
+      background: linear-gradient(180deg, #fffdf9 0%, #f9f3e6 100%);
+      padding: 45px 35px;
+      border-radius: 24px;
+      border: 3px solid #d4af37;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 25px rgba(212, 175, 55, 0.25);
+      text-align: center;
+      max-width: 520px;
+      width: 100%;
+      z-index: 2;
+      position: relative;
+    }
+
+    /* Décoration haut de carte */
+    .badge-noel {
+      display: inline-block;
+      background: #c0392b;
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border-radius: 50px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 10px rgba(192, 57, 43, 0.3);
+    }
+
+    .gift-icon {
+      font-size: 3.5rem;
+      margin-bottom: 12px;
+      display: inline-block;
+      animation: bounceGift 2s infinite ease-in-out;
+    }
+
+    @keyframes bounceGift {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-6px) rotate(-4deg); }
+      75% { transform: translateY(-6px) rotate(4deg); }
     }
 
     h1 {
-      font-size: 1.7rem;
-      margin-bottom: 30px;
-      line-height: 1.4;
-    }
-
-    .buttons {
-      display: flex;
-      justify-content: center;
-      gap: 20px;
-      min-height: 55px;
-    }
-
-    button {
-      padding: 14px 32px;
-      font-size: 1.1rem;
-      font-weight: bold;
-      border: none;
-      border-radius: 50px;
-      cursor: pointer;
-      transition: transform 0.15s ease, background-color 0.2s ease, left 0.25s ease, top 0.25s ease;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-    }
-
-    #yesBtn {
-      background-color: #2ecc71;
-      color: white;
-    }
-
-    #yesBtn:hover {
-      background-color: #27ae60;
-    }
-
-    #noBtn {
-      background-color: #e74c3c;
-      color: white;
-    }
-
-    /* Section cadeau révélé */
-    #giftSection {
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      animation: fadeIn 0.6s ease forwards;
-    }
-
-    #giftSection h2 {
-      color: #e67e22;
-      margin-bottom: 10px;
-      font-size: 1.8rem;
-    }
-
-    #giftSection p {
-      margin-bottom: 20px;
-      color: #555;
-      font-size: 1rem;
-    }
-
-    #ticketLink {
-      display: inline-block;
-      cursor: pointer;
-      transition: transform 0.25s ease;
-      border-radius: 14px;
-      overflow: hidden;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-    }
-
-    #ticketLink:hover {
-      transform: scale(1.03);
-    }
-
-    #ticketImg {
-      display: block;
-      max-width: 100%;
-      height: auto;
-    }
-
-    .hint {
-      margin-top: 12px;
-      font-size: 0.9rem;
-      color: #27ae60;
-      font-weight: 600;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(15px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-  </style>
-</head>
-<body>
-
-  <!-- Écran principal -->
-  <div class="card" id="questionCard">
-    <h1>J’ai un cadeau pour toi, veux-tu le découvrir ?</h1>
-    <div class="buttons">
-      <button id="yesBtn">Oui</button>
-      <button id="noBtn">Non</button>
-    </div>
-  </div>
-
-  <!-- Écran du cadeau -->
-  <div class="card" id="giftSection">
-    <h2>🎉 Surprise ! 🎉</h2>
-    <p>Voici tes places de théâtre pour un <strong>One-Man-Show</strong> !</p>
-    
-    <a id="ticketLink" download="places-one-man-show.png" title="Cliquer pour télécharger les places">
-      <img id="ticketImg" alt="Places de théâtre One-Man-Show" />
-    </a>
-    
-    <div class="hint">👆 Clique sur les places pour les télécharger</div>
-  </div>
-
-  <script>
-    const yesBtn = document.getElementById('yesBtn');
-    const noBtn = document.getElementById('noBtn');
-    const questionCard = document.getElementById('questionCard');
-    const giftSection = document.getElementById('giftSection');
-    const ticketLink = document.getElementById('ticketLink');
-    const ticketImg = document.getElementById('ticketImg');
-
-    let yesDodgeCount = 0;
-    const maxYesDodges = 3; // Se déplace 3 fois, cliquable ensuite
-
-    // Fonction pour déplacer un bouton aléatoirement dans la fenêtre visible
-    function moveButtonRandomly(btn) {
-      // Passe en position fixe lors du premier déplacement
-      if (btn.style.position !== 'fixed') {
-        const rect = btn.getBoundingClientRect();
-        btn.style.position = 'fixed';
-        btn.style.left = rect.left + 'px';
-        btn.style.top = rect.top + 'px';
-        btn.style.zIndex = '999';
-      }
-
-      const padding = 20;
-      const maxX = window.innerWidth - btn.offsetWidth - padding;
-      const maxY = window.innerHeight - btn.offsetHeight - padding;
-
-      const randomX = Math.max(padding, Math.floor(Math.random() * maxX));
-      const randomY = Math.max(padding, Math.floor(Math.random() * maxY));
-
-      btn.style.left = randomX + 'px';
-      btn.style.top = randomY + 'px';
-    }
-
-    // --- Comportement du bouton NON (toujours fuyant) ---
-    noBtn.addEventListener('mouseover', () => moveButtonRandomly(noBtn));
-    noBtn.addEventListener('touchstart', (e) => {
-      e.preventDefault();
-      moveButtonRandomly(noBtn);
-    });
-    noBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      moveButtonRandomly(noBtn);
-    });
-
-    // --- Comportement du bouton OUI (fuit 3 fois, puis cliquable) ---
-    function handleYesDodge(e) {
-      if (yesDodgeCount < maxYesDodges) {
-        if (e) e.preventDefault();
-        yesDodgeCount++;
-        moveButtonRandomly(yesBtn);
-      }
-    }
-
-    yesBtn.addEventListener('mouseover', handleYesDodge);
-    yesBtn.addEventListener('touchstart', (e) => {
-      if (yesDodgeCount < maxYesDodges) {
-        handleYesDodge(e);
-      }
-    });
-
-    yesBtn.addEventListener('click', (e) => {
-      if (yesDodgeCount < maxYesDodges) {
-        handleYesDodge(e);
-        return;
-      }
-      // Révèle le cadeau après les 3 esquives
-      yesBtn.style.display = 'none';
-      noBtn.style.display = 'none';
-      questionCard.style.display = 'none';
-      giftSection.style.display = 'flex';
-    });
-
-    // --- Génération d'une image téléchargeable de billets de théâtre ---
-    function generateTicketsImage() {
-      const canvas = document.createElement('canvas');
-      canvas.width = 700;
-      canvas.height = 340;
-      const ctx = canvas.getContext('2d');
-
-      // Fond rouge théâtre
-      const grad = ctx.createLinearGradient(0, 0, 700, 340);
-      grad.addColorStop(0, '#8e0e00');
-      grad.addColorStop(1, '#1f1c18');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 700, 340);
-
-      // Cadre doré
-      ctx.strokeStyle = '#f1c40f';
-      ctx.lineWidth = 6;
-      ctx.strokeRect(18, 18, 664, 304);
-
-      // Ligne pointillée de découpe (souche)
-      ctx.setLineDash([10, 10]);
-      ctx.beginPath();
-      ctx.moveTo(500, 18);
-      ctx.lineTo(500, 322);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      // Textes principaux
-      ctx.fillStyle = '#f1c40f';
-      ctx.font = 'bold 20px sans-serif';
-      ctx.fillText('🎭 INVITATION OFFICIELLE', 45, 65);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 38px sans-serif';
-      ctx.fillText('ONE-MAN-SHOW', 45, 125);
-
-      ctx.fillStyle = '#ecf0f1';
-      ctx.font = '22px sans-serif';
-      ctx.fillText('Valable pour 2 personnes (Carré Or)', 45, 175);
-
-      ctx.fillStyle = '#f39c12';
-      ctx.font = 'italic 18px sans-serif';
-      ctx.fillText('Prépare-toi à rire aux éclats !', 45, 225);
-
-      ctx.fillStyle = '#bdc3c7';
-      ctx.font = '15px monospace';
-      ctx.fillText('N° BILLET : VIP-2026-HUMOUR', 45, 285);
-
-      // Souche à droite
-      ctx.save();
-      ctx.translate(595, 170);
-      ctx.rotate(-Math.PI / 2);
-      ctx.fillStyle = '#f1c40f';
-      ctx.font = 'bold 24px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('2 PLACES VIP', 0, 0);
-      ctx.restore();
-
-      const dataUrl = canvas.toDataURL('image/png');
-      ticketImg.src = dataUrl;
-      ticketLink.href = dataUrl;
-    }
-
-    generateTicketsImage();
-  </script>
-</body>
-</html>
+      font-family: 'Mountains of Christmas', cursive;
+      font-size: 2.3rem;
+      color: #165b33;
+      margin-bottom: 32px;
+      line-height: 1.25;
