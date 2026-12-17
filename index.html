@@ -30,8 +30,7 @@
     /* Animation des flocons de neige */
     .snowflakes {
       position: fixed;
-      top: 0;
-      left: 0;
+      inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
@@ -41,7 +40,7 @@
     .snowflake {
       position: absolute;
       top: -10%;
-      color: rgba(255, 255, 255, 0.8);
+      color: rgba(255, 255, 255, 0.85);
       user-select: none;
       animation: fall linear infinite;
     }
@@ -65,7 +64,7 @@
       border: 3px solid #d4af37;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 25px rgba(212, 175, 55, 0.25);
       text-align: center;
-      max-width: 520px;
+      max-width: 540px;
       width: 100%;
       z-index: 2;
       position: relative;
@@ -110,6 +109,7 @@
     .buttons {
       display: flex;
       justify-content: center;
+      align-items: center;
       gap: 22px;
       min-height: 58px;
     }
@@ -143,6 +143,22 @@
       box-shadow: 0 6px 18px rgba(167, 29, 42, 0.35);
     }
 
+    .dodge-message {
+      margin-top: 20px;
+      min-height: 28px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #c0392b;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .dodge-message.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
     /* Section cadeau révélé */
     #giftSection {
       display: none;
@@ -164,35 +180,13 @@
       font-size: 1.05rem;
     }
 
-    #ticketLink {
-      display: inline-block;
-      cursor: pointer;
-      transition: transform 0.25s ease, box-shadow 0.25s ease;
-      border-radius: 16px;
-      overflow: hidden;
-      border: 2px solid #d4af37;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
-    }
-
-    #ticketLink:hover {
-      transform: scale(1.03);
-      box-shadow: 0 15px 35px rgba(212, 175, 55, 0.45);
-    }
-
     #ticketImg {
       display: block;
       max-width: 100%;
       height: auto;
-    }
-
-    .hint {
-      margin-top: 16px;
-      font-size: 0.92rem;
-      color: #165b33;
-      background: rgba(22, 91, 51, 0.1);
-      padding: 8px 18px;
-      border-radius: 50px;
-      font-weight: 600;
+      border-radius: 16px;
+      border: 2px solid #d4af37;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
     }
 
     @keyframes fadeIn {
@@ -211,10 +205,11 @@
     <div class="badge-noel">✨ Joyeux Noël ✨</div>
     <div class="gift-icon">🎁</div>
     <h1>J’ai un cadeau pour toi, veux-tu le découvrir ?</h1>
-    <div class="buttons">
-      <button id="yesBtn">Oui 🎄</button>
-      <button id="noBtn">Non</button>
+    <div class="buttons" id="buttonsContainer">
+      <button type="button" id="yesBtn">Oui 🎄</button>
+      <button type="button" id="noBtn">Non</button>
     </div>
+    <div class="dodge-message" id="dodgeMessage" aria-live="polite"></div>
   </div>
 
   <!-- Écran du cadeau -->
@@ -222,24 +217,25 @@
     <div class="badge-noel">🎅 Ho Ho Ho ! 🎅</div>
     <h2>Joyeux Noël !</h2>
     <p>Voici tes places de théâtre pour un <strong>One-Man-Show</strong> !</p>
-    
-    <a id="ticketLink" download="places-one-man-show-noel.png" title="Cliquer pour télécharger les places">
-      <img id="ticketImg" alt="Places de théâtre One-Man-Show" />
-    </a>
-    
-    <div class="hint">❄️ Clique sur les places pour les télécharger</div>
+
+    <img id="ticketImg" src="image.png" alt="Places de théâtre One-Man-Show" />
   </div>
 
   <script>
     const yesBtn = document.getElementById('yesBtn');
     const noBtn = document.getElementById('noBtn');
+    const buttonsContainer = document.getElementById('buttonsContainer');
+    const dodgeMessage = document.getElementById('dodgeMessage');
     const questionCard = document.getElementById('questionCard');
     const giftSection = document.getElementById('giftSection');
-    const ticketLink = document.getElementById('ticketLink');
-    const ticketImg = document.getElementById('ticketImg');
+
+    const dodgePhrases = [
+      'Essaye-encore',
+      'Tu peux y arriver',
+      'Allez dernière tentative'
+    ];
 
     let yesDodgeCount = 0;
-    const maxYesDodges = 3;
 
     // --- Génération des flocons de neige ---
     function createSnowflakes() {
@@ -263,6 +259,14 @@
     function moveButtonRandomly(btn) {
       if (btn.style.position !== 'fixed') {
         const rect = btn.getBoundingClientRect();
+
+        const spacer = document.createElement('span');
+        spacer.style.display = 'inline-block';
+        spacer.style.width = rect.width + 'px';
+        spacer.style.height = rect.height + 'px';
+        buttonsContainer.insertBefore(spacer, btn);
+
+        btn.style.width = rect.width + 'px';
         btn.style.position = 'fixed';
         btn.style.left = rect.left + 'px';
         btn.style.top = rect.top + 'px';
@@ -270,11 +274,11 @@
       }
 
       const padding = 20;
-      const maxX = window.innerWidth - btn.offsetWidth - padding;
-      const maxY = window.innerHeight - btn.offsetHeight - padding;
+      const maxX = Math.max(padding, window.innerWidth - btn.offsetWidth - padding);
+      const maxY = Math.max(padding, window.innerHeight - btn.offsetHeight - padding);
 
-      const randomX = Math.max(padding, Math.floor(Math.random() * maxX));
-      const randomY = Math.max(padding, Math.floor(Math.random() * maxY));
+      const randomX = Math.floor(padding + Math.random() * (maxX - padding));
+      const randomY = Math.floor(padding + Math.random() * (maxY - padding));
 
       btn.style.left = randomX + 'px';
       btn.style.top = randomY + 'px';
@@ -285,16 +289,18 @@
     noBtn.addEventListener('touchstart', (e) => {
       e.preventDefault();
       moveButtonRandomly(noBtn);
-    });
+    }, { passive: false });
     noBtn.addEventListener('click', (e) => {
       e.preventDefault();
       moveButtonRandomly(noBtn);
     });
 
-    // --- Bouton OUI (fuit 3 fois, cliquable ensuite) ---
+    // --- Bouton OUI (fuit 3 fois avec message, cliquable ensuite) ---
     function handleYesDodge(e) {
-      if (yesDodgeCount < maxYesDodges) {
+      if (yesDodgeCount < dodgePhrases.length) {
         if (e) e.preventDefault();
+        dodgeMessage.textContent = dodgePhrases[yesDodgeCount];
+        dodgeMessage.classList.add('visible');
         yesDodgeCount++;
         moveButtonRandomly(yesBtn);
       }
@@ -302,13 +308,13 @@
 
     yesBtn.addEventListener('mouseover', handleYesDodge);
     yesBtn.addEventListener('touchstart', (e) => {
-      if (yesDodgeCount < maxYesDodges) {
+      if (yesDodgeCount < dodgePhrases.length) {
         handleYesDodge(e);
       }
-    });
+    }, { passive: false });
 
     yesBtn.addEventListener('click', (e) => {
-      if (yesDodgeCount < maxYesDodges) {
+      if (yesDodgeCount < dodgePhrases.length) {
         handleYesDodge(e);
         return;
       }
@@ -318,85 +324,7 @@
       giftSection.style.display = 'flex';
     });
 
-    // --- Génération du billet aux couleurs de Noël ---
-    function generateTicketsImage() {
-      const canvas = document.createElement('canvas');
-      canvas.width = 720;
-      canvas.height = 350;
-      const ctx = canvas.getContext('2d');
-
-      // Fond rouge velours de Noël
-      const grad = ctx.createLinearGradient(0, 0, 720, 350);
-      grad.addColorStop(0, '#9b111e');
-      grad.addColorStop(0.6, '#6e0b14');
-      grad.addColorStop(1, '#2c0408');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 720, 350);
-
-      // Flocons décoratifs subtils sur le billet
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-      ctx.font = '32px sans-serif';
-      ctx.fillText('❄', 420, 60);
-      ctx.fillText('❅', 380, 290);
-      ctx.fillText('✨', 440, 190);
-
-      // Double cadre doré
-      ctx.strokeStyle = '#d4af37';
-      ctx.lineWidth = 5;
-      ctx.strokeRect(16, 16, 688, 318);
-
-      ctx.strokeStyle = 'rgba(212, 175, 55, 0.45)';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(24, 24, 672, 302);
-
-      // Ligne pointillée de découpe
-      ctx.strokeStyle = '#d4af37';
-      ctx.lineWidth = 3;
-      ctx.setLineDash([8, 8]);
-      ctx.beginPath();
-      ctx.moveTo(515, 16);
-      ctx.lineTo(515, 334);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      // Textes
-      ctx.fillStyle = '#f1c40f';
-      ctx.font = 'bold 18px sans-serif';
-      ctx.fillText('🎄 CADEAU DE NOËL • INVITATION', 45, 68);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 40px sans-serif';
-      ctx.fillText('ONE-MAN-SHOW', 45, 130);
-
-      ctx.fillStyle = '#fceabb';
-      ctx.font = '21px sans-serif';
-      ctx.fillText('Valable pour 2 personnes — Carré Or', 45, 180);
-
-      ctx.fillStyle = '#e0e0e0';
-      ctx.font = 'italic 17px sans-serif';
-      ctx.fillText('Une soirée placée sous le signe du rire !', 45, 228);
-
-      ctx.fillStyle = '#d4af37';
-      ctx.font = 'bold 14px monospace';
-      ctx.fillText('CODE VIP : NOEL-2026-SPECTACLE', 45, 292);
-
-      // Souche verticale à droite
-      ctx.save();
-      ctx.translate(615, 175);
-      ctx.rotate(-Math.PI / 2);
-      ctx.fillStyle = '#f1c40f';
-      ctx.font = 'bold 23px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('🎁 2 PLACES VIP', 0, 0);
-      ctx.restore();
-
-      const dataUrl = canvas.toDataURL('image/png');
-      ticketImg.src = dataUrl;
-      ticketLink.href = dataUrl;
-    }
-
     createSnowflakes();
-    generateTicketsImage();
   </script>
 </body>
 </html>
